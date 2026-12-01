@@ -19,6 +19,8 @@
 % Extrapolation appears to be log based when linear would be slighlty more
 % accurate.
 
+save_eqs = false; % save eq_stress_data and eq_stress_data_fractile for later use
+
 % STRESS GROUPS for reference
 % 1,Faceplate ((F)Fibrefrax)
 % 2,Web ends (F)
@@ -92,6 +94,14 @@ for k = 1:numel(stressdata) % ALL
     end
     
 end
+
+if(save_eqs)
+    eqs_fname = sprintf('./eqstress_data/eq_stress_%s',stdy);
+    save(eqs_fname,"eqs","tn","SFM","Se","fldr","n","stressdata");
+    fprintf("Equiv. stress data saved into %s\n", eqs_fname);
+    fprintf("Done!\n")
+end
+
 %% PLOT histograms of equivalent stress (S1)
 %%
 if(1 == 0) 
@@ -237,8 +247,9 @@ if(0)
     figure(103); %#ok<UNRCH>
     N1 = size(hzd,1);
     loglog(hzd(:,1),hzd(:,3),'k',...
-        hzd(:,1)*1.3,hzd(:,3),'r'...
-        ,hzd(:,1),ones(N1,1)*1/100,'k:',hzd(:,1),ones(N1,1)*1/2475,'k:','LineWidth',2);
+        hzd(:,1)*1.3,hzd(:,3),'r',...
+        hzd(:,1),ones(N1,1)*1/100,'k:',...
+        hzd(:,1),ones(N1,1)*1/2475,'k:','LineWidth',2);
     grid on;
     xlabel('Spectral Accel (g) T = 0.1s');
     ylabel('Frequency of Exceedance (times/year)')

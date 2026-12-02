@@ -1,0 +1,686 @@
+% M1 displacement fragility: first results with the new Seismic Tool.
+% Build: cd disp_fragility/slides && pdflatex m1disp_newtool_results && pdflatex m1disp_newtool_results
+% Figures: run post_process_newtool_m1disp.m (-> ../figures/newtool/, core result figures),
+% then slides/make_slide_figures.m (-> figs/, slide-only figures).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}M1 displacement fragility, new tool\quad\insertframenumber/\inserttotalframenumber\hspace*{1em}\vspace*{0.6em}}
+\definecolor{gmtblue}{RGB}{0,70,127}
+\definecolor{gmtorange}{RGB}{217,84,26}
+\setbeamercolor{frametitle}{fg=gmtblue}
+\setbeamercolor{title}{fg=gmtblue}
+\setbeamercolor{structure}{fg=gmtblue}
+\setbeamercolor{block title}{bg=gmtblue!15,fg=gmtblue}
+\setbeamercolor{block body}{bg=gmtblue!4}
+\setbeamercolor{block title alerted}{bg=gmtorange!20,fg=gmtorange!80!black}
+\setbeamercolor{block body alerted}{bg=gmtorange!5}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded]
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\graphicspath{{figs/}{../figures/newtool/}}
+
+\newcommand{\Pf}{P_{50}}
+\newcommand{\lamF}{\lambda_F}
+\newcommand{\smallnote}[1]{{\footnotesize\color{gray}#1}}
+
+\title{M1 Displacement Fragility}
+\subtitle{First results from the new Seismic Tool (ata-run):\\2019 CS records, zenith angle 60$^\circ$, OLE and SLE stripes}
+\author{Integrated model team}
+\date{2 December 2026 \\[0.5em] \footnotesize\color{gmtorange} Preliminary: two stripes and one zenith angle out of the planned load set}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents
+  \vfill
+  \begin{block}{Bottom line}
+    Between the OLE (100 yr) and SLE (2{,}475 yr) intensities, the probability of exceeding the static-support
+    stroke is negligible. The 50-year probability is therefore set by earthquakes rarer than the SLE, which this dataset
+    does not cover: it lies between \textbf{0 and 2\%}. A stripe above the SLE is needed to decide against the 1\% target.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+\section{Analysis method}
+
+\begin{frame}{What we compute}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \textbf{Failure mode.} The mirror moves relative to the cell more than the static-support stroke allows. Expected
+    consequence: impact of the static-support bolt and mirror breakage (Damper Peer Review, slide 15).
+
+    \medskip
+    \textbf{Quantity.} $\Pf$ = probability that, in a 50-year life, at least one earthquake pushes some M1 segment beyond
+    the limit.
+
+    \medskip
+    \textbf{Limits (working assumption, still open).}
+    \begin{itemize}
+      \item Lateral: 20\,mm
+      \item Axial, towards the support: 20.5\,mm
+      \item Axial, away from the support (lift-off): no agreed limit, statistics only
+    \end{itemize}
+    \smallnote{Sources: Damper Peer Review 2022, slide 15; OAD GMT-REQ-03215 Table 5-20 gives 17/12 mm. Datum and values to be confirmed.}
+
+    \column{0.42\textwidth}
+    \begin{block}{Why this is simple to combine}
+      The limit state is \emph{not cumulative}: only whether some event exceeds the limit matters, not damage
+      accumulated over events. So each earthquake is an independent trial, and earthquakes arrive as a Poisson
+      process in time.
+    \end{block}
+    \begin{block}{Target}
+      1\% in 50 years (load-design plan). Other sources: OAD rationale \textless{} 0.5\%; 2019 memo 1.0--1.5\% in total. To be confirmed.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Pipeline}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=gmtblue, fill=gmtblue!6, rounded corners, align=center, font=\footnotesize, minimum height=1.25cm, text width=2.35cm},
+      ver/.style={draw=gray, fill=gray!8, rounded corners, align=center, font=\footnotesize, minimum height=1.0cm, text width=2.35cm},
+      arr/.style={-{Stealth[length=2mm]}, thick, gmtblue}]
+    \node[box] (sim) {\textbf{Simulations}\\ata-run, one per record and stripe};
+    \node[box, right=0.45cm of sim] (ext) {\textbf{Demand per run}\\peak over time, nodes and segments};
+    \node[box, right=0.45cm of ext] (str) {\textbf{Stripe model}\\mean, sd per RP\\(ZA weighting)};
+    \node[box, right=0.45cm of str] (fra) {\textbf{Fragility}\\$P(D>L\mid \mathrm{RP})$, interpolated};
+    \node[box, right=0.45cm of fra] (haz) {\textbf{Hazard}\\\textbf{convolution}\\$\lamF$, $\Pf$, tail bounds};
+    \draw[arr] (sim) -- (ext); \draw[arr] (ext) -- (str); \draw[arr] (str) -- (fra); \draw[arr] (fra) -- (haz);
+    \node[ver, below=0.9cm of haz] (mc) {\textbf{Monte Carlo}\\verification only};
+    \node[ver, below=0.9cm of fra] (dea) {\textbf{Deaggregation}\\which RP drives $\lamF$};
+    \node[ver, below=0.9cm of str] (exc) {\textbf{50-yr exceedance curve} $P(D_{50}>d)$};
+    \node[ver, below=0.9cm of ext] (tab) {\textbf{Run table}\\one row per run};
+    \draw[arr, gray, dashed] (haz) -- (mc);
+    \draw[gray, thick] ([xshift=-7mm]haz.south) -- ++(0,-0.4) coordinate (bus);
+    \draw[arr, gray] (bus) -| (dea); \draw[arr, gray] (bus) -| (exc);
+    \draw[arr, gray] (ext) -- (tab);
+    \node[font=\scriptsize, gray, below=0.15cm of sim, text width=2.4cm, align=center] {S3 bucket\\\texttt{runs/<export>/<campaign>}};
+  \end{tikzpicture}
+
+  \vspace{0.5em}
+  \begin{itemize}\small
+    \item $\lamF$: annual rate of earthquakes that push M1 beyond the limit (failures per year).
+          $\Pf$: probability of at least one such earthquake in 50 years. Both are defined in Step 4.
+    \item The analysis core is the one of the reference script \texttt{post\_process\_s13\_m1disp.m} (old tool), moved
+          into functions without changes. Only the data adapter is new.
+    \item Everything is organised from the run table: adding stripes, zenith angles or configurations means adding runs, not code.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Step 1 -- Demand of one run}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    Displacement $u$ of the mirror relative to the cell, at each static-support node, in each segment's frame
+    ($z$ = optical axis, negative = towards the support). \textbf{Gap and gravity offset are included.}
+
+    \medskip
+    For each run, maximum over time, over the static-support nodes of a segment, and over the 7 segments:
+    \begin{align*}
+      d_\text{lat}  &= \max \sqrt{u_x^2+u_y^2}\\
+      d_\text{comp} &= \max\,(-u_z) \quad\text{(towards the support)}\\
+      d_\text{lift} &= \max\,(+u_z) \quad\text{(away from the support)}
+    \end{align*}
+    Max over segments: the system fails if \emph{any} segment exceeds.
+
+    \column{0.42\textwidth}
+    \begin{block}{Data}
+      \begin{itemize}\small
+        \item ata-run \texttt{nonlinear.f32}, connectors \texttt{M1\_<s>\_GapRad/GapAxl/Actuator}, 1 kHz
+        \item 1{,}174 nodes, of which 770 static-support nodes (112 per off-axis segment, 98 on the centre segment)
+        \item Axial and lateral now separate and \emph{signed} (the old peaks files had only an unsigned axial peak)
+      \end{itemize}
+    \end{block}
+    \smallnote{Reader checked against the MATLAB Seismic Tool on the same model: static state to $5\times10^{-7}$\,mm, same-record forces to $10^{-6}$ relative, peak displacements within 0.02\,mm.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 2 -- Stripe model}
+  A \textbf{stripe} is the set of runs at one ground-motion intensity, identified by its return period RP
+  (e.g.\ 16 records scaled to the SLE level, RP = 2{,}475 yr).
+
+  \medskip
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Mean and spread of the demand at the stripe}
+    \begin{itemize}
+      \item Work with $X = \ln D$ (lognormal model) or $X = D$ (normal model).
+      \item One zenith angle: $m$ and $s$ are the sample mean and standard deviation of $X$ over the runs.
+      \item Several zenith angles $k$ with time weights $w_k$ (ZA 0/30/60: 7/12, 3/12, 2/12, source to confirm):
+            mixture
+            \begin{gather*} m = \textstyle\sum_k w_k\mu_k, \\ s^2 = \textstyle\sum_k w_k\sigma_k^2 + \sum_k w_k(\mu_k-m)^2 \end{gather*}
+    \end{itemize}
+
+    \column{0.47\textwidth}
+    \textbf{Probability of exceeding the limit $L$ at the stripe}
+    \begin{itemize}
+      \item Lognormal (primary): $\ln D$ is normal, with mean $m_{\ln}$ and standard deviation $s_{\ln}$
+            ($m$ and $s$ of $X = \ln D$):
+            \[ P(D>L\mid\text{stripe}) = \tfrac12\operatorname{erfc}\frac{\ln L - m_{\ln}}{s_{\ln}\sqrt2} \]
+            $e^{m_{\ln}}$ = median demand; $s_{\ln} \approx$ coefficient of variation
+            (SLE lateral: 14.6\,mm, 0.079).
+      \item Normal (sensitivity): same with $L$, $m$, $s$ of $D$ itself. Which one to use: next slide.
+    \end{itemize}
+
+  \end{columns}
+
+
+\end{frame}
+
+\begin{frame}{Lognormal or normal? What the choice changes}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Why it matters.} $P(D>L)$ comes from the upper tail of the fitted distribution: at the SLE the
+    lateral limit is 4 standard deviations above the median. The two models differ most there.
+
+    \medskip
+    \footnotesize
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      Lateral, 20\,mm & Lognormal & Normal \\
+      \midrule
+      $P(D>L\mid\text{SLE})$ & $3.8\times10^{-5}$ & $8.2\times10^{-6}$ \\
+      $\Pf$, no tail & $1.5\times10^{-5}\%$ & $2.7\times10^{-6}\%$ \\
+      \bottomrule
+    \end{tabular}
+
+    \medskip
+    \small
+    \begin{itemize}
+      \item \textbf{Lognormal}: only positive values, skewed towards large demands (heavier upper tail), so larger
+            $P$ here. Usual choice in seismic fragility: the scatter grows with the demand level.
+      \item \textbf{Normal}: symmetric, lighter upper tail.
+    \end{itemize}
+
+    \column{0.47\textwidth}
+    \small
+    \begin{block}{Recommendation}\small
+      Keep lognormal as primary (conservative here, standard practice) and report normal as a sensitivity.
+      Today the choice does not change the conclusion: both are negligible and $\Pf$ is set by the tail bound.
+      It will matter when a stripe brings the median near the limit; with 15--16 runs per stripe
+      the data cannot tell the two shapes apart, so both should still be shown.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 3 -- Fragility curve}
+  \centering
+  \includegraphics[height=0.5\textheight]{interp_step3}
+
+  \raggedright
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item The stripe parameters $m$ and $s$ (here $m_{\ln}$, $s_{\ln}$) are interpolated with a shape-preserving
+            cubic (pchip) in $\log_{10}\mathrm{RP}$. With only two stripes this is a straight line (left).
+      \item At each RP the interpolated $m$, $s$ give $P(D>L\mid\mathrm{RP})$ (right). The hazard convolution
+            (Step 4) evaluates it at the centres $\mathrm{RP}_i$ of 4{,}000 bins and sums $P(D>L\mid\mathrm{RP}_i)\,\Delta\lambda_i$.
+      \item The parameters are interpolated, not $P$ itself.
+    \end{itemize}
+    \column{0.42\textwidth}
+    \begin{alertblock}{No extrapolation}\footnotesize
+      Defined only \textbf{between the first and last stripe}; beyond, explicit bounds (Step 5).
+      The old script extrapolated with pchip beyond 2{,}475 yr: the mean decreased and the standard deviation became
+      negative. The core now raises an error instead.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 4 -- Hazard convolution (the primary result)}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    The site hazard says how often earthquakes of each intensity occur: the annual rate of events at least as strong
+    as the RP level is $\lambda = 1/\mathrm{RP}$.
+
+    \medskip
+    Split $[\mathrm{RP}_\text{lo},\mathrm{RP}_\text{hi}]$ into 4{,}000 bins. The rate of events falling in bin $i$ is
+    \[ \Delta\lambda_i = \frac1{\mathrm{RP}_{i,\text{left}}} - \frac1{\mathrm{RP}_{i,\text{right}}} . \]
+    The rate of \emph{failure-causing} events is
+    \[ \lamF = \sum_i P(D>L\mid\mathrm{RP}_i)\,\Delta\lambda_i \]
+    and, for a Poisson process over $T = 50$ yr,
+    \[ \Pf = 1-e^{-T\lamF}. \]
+
+    \column{0.42\textwidth}
+    \begin{block}{In control terms}
+      $\lamF$ is a \emph{thinned} Poisson process: each event passes with probability $P(D>L\mid\mathrm{RP})$.
+      $\Pf$ is the probability of at least one arrival in 50 years. Exact for independent events and a
+      non-cumulative limit state.
+    \end{block}
+    \smallnote{Events weaker than the first stripe are assumed never to exceed the limit (demand floor about 13 mm here).}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 5 -- What the stripes do not cover: tail bounds}
+  Events rarer than the last stripe occur at rate $1/\mathrm{RP}_\text{max}$. With no data there, $\Pf$ is reported three ways:
+
+  \medskip
+  \begin{center}
+  \small
+  \begin{tabular}{lp{4.6cm}p{5.4cm}}
+    \toprule
+    Tail assumption & Added to $\lamF$ & Meaning \\
+    \midrule
+    No tail & 0 & optimistic: rarer events never fail \\
+    Tail at last stripe & $P(D>L\mid\mathrm{RP}_\text{max})/\mathrm{RP}_\text{max}$ & rarer events act like the last stripe (optimistic) \\
+    Tail = 1 & $1/\mathrm{RP}_\text{max}$ & conservative: every rarer event fails \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \medskip
+  With $\mathrm{RP}_\text{max} = 2{,}475$ yr, the conservative bound alone is $1-e^{-50/2475} = 2.0\%$ in 50 years.
+  The gap between the bounds measures what the missing high stripes could change.
+
+  \medskip
+  \textbf{Other outputs:}
+  \begin{itemize}
+    \item \textbf{Deaggregation}: cumulative share of $\lamF$ versus RP. Shows which intensities cause failures, i.e.\ where more runs are worth spending.
+    \item \textbf{50-yr exceedance curve} $P(D_{50}>d) = 1-e^{-50\,\lambda(d)}$ over a range of $d$ (same format as the 2020 SPIE result).
+    \item \textbf{Lateral OR axial}: joint behaviour not modelled, so $\max(\lambda_\text{lat},\lambda_\text{ax}) \le \lambda \le \lambda_\text{lat}+\lambda_\text{ax}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{How we know the calculation is right}
+  Before any result is used, the code must pass three kinds of checks (all pass; details in the backup):
+
+  \medskip
+  \begin{enumerate}
+    \item \textbf{Same answers as before.} Fed with the old-tool data, the new pipeline reproduces the 14 values
+          of the reference analysis.
+    \item \textbf{Cases with a known answer.} Artificial inputs for which the result can be written by hand:
+          a limit that every event exceeds, a demand that crosses the limit at a known RP, and a finer
+          integration grid that must not change the result.
+    \item \textbf{An independent simulation.} A Monte Carlo simulation of $10^5$ fifty-year lives (earthquakes drawn
+          at random from the hazard, demands from the stripe model) must give the same 50-year curve
+          as the formula (results section).
+  \end{enumerate}
+
+  \medskip
+  \begin{block}{Monte Carlo: verification only}
+    It checks that the formula is \emph{implemented} correctly. It is not a second estimate: for this limit state the
+    Poisson formula is exact, so the simulation can only agree with it, within its sampling error.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+\section{Input loads and limitations}
+
+\begin{frame}{Simulations in this dataset}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item \textbf{Tool:} seismic-rs \texttt{ata-run} (image 6262c80), $\Delta t = 10^{-4}$\,s, output 1\,kHz, no force iteration.
+            Friction-pendulum isolators and dampers coupled into the structural model.
+      \item \textbf{Export:} \texttt{t04d\_z60}, telescope at \textbf{zenith angle 60$^\circ$} (model \texttt{model\_z60\_50hz}).
+      \item \textbf{M1 supports:} connector set \texttt{ms\_hbs\_ss7pct} (one configuration).
+      \item \textbf{Campaigns:} \texttt{sle\_short\_2019}, \texttt{ole\_short\_2019} (S3 bucket \texttt{gmto.seismic}).
+    \end{itemize}
+    \column{0.47\textwidth}
+    \begin{center}
+    \begin{tabular}{lccc}
+      \toprule
+      Stripe & RP (yr) & Runs & Used \\
+      \midrule
+      OLE $\times1$ & 100 & 16 & 16 \\
+      SLE $\times1$ & 2{,}475 & 16 & 15 \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \smallskip
+    \smallnote{SLE record 7 diverged numerically at $t = 61.85$\,s (starting in the isolator elements) although the run
+    reported success. It is excluded and under investigation.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ground motions: 2019 Conditional Spectrum records (AECOM Addendum 2)}
+  \centering
+  \includegraphics[height=0.5\textheight]{record_props}
+
+  \raggedright\footnotesize
+  \begin{itemize}
+    \item 16 OLE + 16 SLE three-component records, each scaled so that its RotD50 Sa(0.1\,s, 5\%) equals the target:
+          OLE 0.455\,g, SLE 1.537\,g. Checked on the bucket files: medians 0.455\,g and 1.536\,g.
+    \item Same spectral value, very different records: horizontal PGA 0.14--0.28\,g (OLE), 0.42--0.97\,g (SLE); durations 10--300 s.
+    \item Vertical: about half of AECOM's own vertical target (load-design review); SLE 15 is the exception (1.32\,g).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where the stripes sit on the hazard curve}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\textwidth]{hazard_stripes}
+    \column{0.43\textwidth}\small
+    \begin{itemize}
+      \item RP of each stripe from AECOM Addendum 2, Table 4-1 ($T = 0.1$\,s): OLE $9.99\times10^{-3}$/yr $\to$ 100 yr; SLE $4.04\times10^{-4}$/yr $\to$ 2{,}475 yr.
+      \item \textbf{Blue band}: covered by interpolation between the two stripes (one interval, so the fragility shape between them is a pchip curve through two points).
+      \item \textbf{Red band}: no data. This is where $\Pf$ is decided (tail bounds).
+      \item Open circles: stripes of the plan, OLE $\times1.87$ (454 yr) and SLE $\times1.25$ (about 5{,}160 yr).
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Limitations of the current results}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Load set (incomplete)}
+    \begin{itemize}\small
+      \item \textbf{Two stripes.} No data above 2{,}475 yr: the answer is a 0--2\% interval, not a number.
+            Only one interval for interpolation.
+      \item \textbf{One zenith angle} (60$^\circ$). Axial gravity load is largest at ZA 0$^\circ$: axial demand may be higher there. No ZA weighting yet.
+      \item \textbf{One orientation} per record (no rotated horizontals).
+      \item \textbf{15 SLE runs} (SLE 7 excluded). A 15-run sample cannot show the far tail of the demand distribution that the fragility relies on.
+      \item \textbf{Vertical level} below AECOM's target (branch B pending).
+    \end{itemize}
+    \column{0.47\textwidth}
+    \textbf{Model and criteria}
+    \begin{itemize}\small
+      \item Limits and datum are working assumptions (20 / 20.5 mm, gap included).
+      \item Lift-off has no limit: reported as statistics only.
+      \item Per-axis OAD limits and segment rotations not checked.
+      \item One support configuration (\texttt{ms\_hbs\_ss7pct}).
+      \item Hazard-curve uncertainty not included (recommendation: next slide).
+    \end{itemize}
+    \medskip
+    \begin{alertblock}{Use}
+      Tests of the method and first look at the new-tool demand. Not a compliance statement.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hazard-curve uncertainty: recommendation}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \small
+    \textbf{What it is.} The site hazard curve is itself uncertain (source and ground-motion models). Hazard studies
+    give a mean curve and fractile curves (e.g.\ 16\%, 84\%).
+
+    \medskip
+    \textbf{Where it enters here.} Only through the return period assigned to each stripe (and the bin rates
+    $\Delta\lambda_i$). The runs themselves do not change: the same Sa level becomes more or less frequent.
+
+    \medskip
+    \textbf{First estimate} (proxy used in the stress study, \texttt{post\_process\_s97\_stress.m}: 95\% fractile
+    $\approx$ Sa$/1.3$ at the same rate):
+    \begin{itemize}
+      \item OLE 100 $\to$ 57 yr; SLE 2{,}475 $\to$ 1{,}117 yr
+      \item conservative tail bound 2.0\% $\to$ \textbf{4.4\%} in 50 years
+    \end{itemize}
+
+    \column{0.45\textwidth}
+    \begin{block}{Recommendation}\small
+      \begin{enumerate}
+        \item \textbf{Point estimate with the mean hazard curve.} $\lamF$ is linear in the hazard rates, so the mean
+              curve gives the mean failure rate, the usual basis for risk targets. Confirm that Table 4-1 is the mean curve.
+        \item \textbf{Sensitivity with the fractile curves}: reassign the stripe RPs from the 16\% and 84\%
+              (or 5\%/95\%) curves and rerun. No code change (\texttt{opt.rp\_yr} per campaign).
+              Ask AECOM for the fractile tables at $T = 0.1$\,s if not in Addendum 2.
+        \item Report the fractile results as a band around the mean result, next to the tail bounds.
+      \end{enumerate}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Results}
+
+\begin{frame}{Peak demand of every run}
+  \centering
+  \includegraphics[height=0.47\textheight]{run_demands}
+
+  \raggedright\footnotesize
+  \textbf{How to read:} one dot per run (record number on the $x$ axis; colour = stripe). Dotted line: displacement at
+  rest before the shaking (gravity at ZA 60$^\circ$ plus the gap). Dashed line: limit.
+  \begin{itemize}
+    \item At rest the mirror already sits 12.0\,mm laterally and 7.8\,mm axially towards the support. The earthquake adds
+          1--3\,mm on average (lateral: OLE +1.4, SLE +2.7\,mm); the largest run adds 6.4\,mm. The limits leave 8\,mm (lateral) and 12.7\,mm (axial) of dynamic margin.
+    \item All runs of a stripe have the same Sa(0.1\,s): their scatter comes only from differences between the records
+          (frequency content, duration, vertical motion). This scatter is the $s$ of the stripe model, and it sets how
+          close the tail gets to the limit (slide on lognormal vs normal).
+    \item Peaks occur on segments 1, 2 and 6 (lateral) and segment 1 (axial).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Stripe statistics}
+  \centering
+  \includegraphics[height=0.44\textheight]{m1disp_fig1}
+
+  \footnotesize
+  \begin{tabular}{lccc}
+    \toprule
+    mm: mean $\pm$ sd (max) & Lateral & Axial, towards support & Lift-off \\
+    \midrule
+    OLE, 100 yr (16 runs)   & $13.35\pm0.26$ (13.65) & $9.60\pm0.33$ (10.16)  & $5.15\pm1.44$ (7.90) \\
+    SLE, 2{,}475 yr (15 runs) & $14.65\pm1.24$ (18.37) & $10.59\pm0.97$ (13.36) & $6.30\pm2.05$ (8.91) \\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright
+  \medskip
+  \textbf{How to read:} markers are the runs (all at ZA 60$^\circ$, hence triangles); the line joins the stripe means, with $\pm1$ sd bars;
+  dashed = limit. The straight line is only a guide: the model interpolates with pchip in $\log_{10}$RP.
+  From OLE to SLE the sd grows 5 times (lateral) and 3 times (axial), more than the mean.
+\end{frame}
+
+\begin{frame}{What drives the largest run: SLE 15}
+  \centering
+  \includegraphics[height=0.42\textheight]{demand_vs_pga}
+
+  \raggedright\footnotesize
+  \begin{itemize}
+    \item SLE 15 is a 10\,s record with a vertical PGA of 1.32\,g, about twice its horizontal PGA. It gives the largest lateral (18.4\,mm) and axial (13.4\,mm) demand.
+    \item At ZA 60$^\circ$ the segment axes are tilted, so vertical ground motion also drives the segments laterally.
+    \item Within the SLE stripe, the correlation of lateral demand with vertical PGA is 0.88 with SLE 15 and 0.53 without it; with horizontal PGA, 0.55 and 0.79.
+          One record dominates the spread, so the SLE standard deviation (1.24\,mm) depends strongly on it.
+    \item This makes the vertical level (branch B) a direct question for the displacement result, not only for stress.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Fragility curves}
+  \centering
+  \includegraphics[height=0.5\textheight]{m1disp_fig2}
+
+  \raggedright
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \footnotesize
+    \textbf{How to read:} probability that one earthquake with return period RP exceeds the limit. Circles = stripe
+    values; curve = interpolation between them. Log scale: the values span many decades (the OLE value, below $10^{-90}$, is off the plot).
+    \column{0.5\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item Lateral, at the SLE: $P = 3.8\times10^{-5}$. The 20\,mm limit is 4.0 standard deviations (in $\ln D$) above the SLE median of 14.6\,mm.
+      \item Axial, at the SLE: $7\times10^{-15}$ (7.7 sd).
+      \item These come from the tail of a fitted distribution, not from observed runs: 15 runs say nothing direct about a 4-sd event. Read them as ``negligible'', not as numbers.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{50-year exceedance curves}
+  \centering
+  \includegraphics[height=0.5\textheight]{m1disp_fig3}
+
+  \raggedright
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \footnotesize
+    \textbf{How to read:} for a displacement $d$ on the $x$ axis, the probability that the largest displacement in 50 years exceeds $d$.
+    Read it at the limit (dash-dot line). Three curves = three tail assumptions:
+    dotted no tail, solid tail at last stripe, dashed tail = 1.
+    \column{0.5\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item Plateau at 38\% on the left: probability of at least one event of 100 yr or more in 50 years; any such event exceeds these small $d$.
+      \item At the limits, solid and dotted are below $10^{-3}$\%; the dashed curve levels off at 2\%: the rarer-than-SLE events.
+      \item The curves separate above about 14\,mm: beyond that, the answer depends on the tail assumption.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Deaggregation}
+  \centering
+  \includegraphics[height=0.5\textheight]{m1disp_fig4}
+
+  \raggedright\footnotesize
+  \textbf{How to read:} cumulative share of the failure rate $\lamF$ coming from events up to a given RP (within the stripe range).
+  A curve that rises only at the right end means that failures come from the strongest events.
+  \begin{itemize}
+    \item Lateral: 100\% of $\lamF$ from RP \textgreater{} 1{,}000 yr, most of it near 2{,}475 yr. More runs at low intensity would not change the result; runs at and above the SLE would.
+    \item Axial: $\lamF \approx 0$, nothing to deaggregate.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Monte Carlo check (verification only)}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\textwidth]{m1disp_fig5}
+    \column{0.42\textwidth}
+    \small
+    \textbf{How to read:} line = analytic CDF of the largest lateral displacement in 50 years; dots = $10^5$ simulated 50-year lives
+    (Poisson arrivals, RP sampled from the hazard, demand from the stripe model).
+    \begin{itemize}
+      \item Plateau at 0.62 = probability of no event of 100 yr or more in 50 years.
+      \item Largest difference 0.0031, within the 95\% band 0.0043: PASS.
+      \item The check confirms the implementation of the hazard convolution. It is not a second estimate of $\Pf$.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Results: 50-year probability of exceeding the limits}
+  \centering
+  \begin{tabular}{llccc}
+    \toprule
+    Model & Direction & No tail & Tail at last stripe & Tail = 1 \\
+    \midrule
+    Lognormal & Lateral (20\,mm)   & $1.5\times10^{-5}\%$ & $9.2\times10^{-5}\%$ & 2.00\% \\
+              & Axial (20.5\,mm)   & 0 & $1\times10^{-14}\%$ & 2.00\% \\
+    Normal    & Lateral                 & $2.7\times10^{-6}\%$ & $1.9\times10^{-5}\%$ & 2.00\% \\
+              & Axial                   & 0 & 0 & 2.00\% \\
+    \midrule
+    \multicolumn{2}{l}{Lateral OR axial (lognormal, no tail)} & \multicolumn{3}{l}{$1.5\times10^{-5}\%$ (both bounds)} \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \raggedright
+  \begin{itemize}
+    \item The first two columns are negligible: within 100--2{,}475 yr the margin is large.
+    \item The third column is the 2.0\% chance of any event rarer than 2{,}475 yr in 50 years: it reflects missing data, not demand.
+    \item The 1\% target lies \emph{inside} the interval: this dataset can neither confirm nor reject compliance.
+    \item Normal and lognormal agree: the conclusion does not depend on the distribution model.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Summary and next steps}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item \textbf{Method:} the verified core of the reference script now runs on new-tool data. All regression and verification tests pass; Monte Carlo is used only to check the implementation.
+    \item \textbf{Data:} 31 valid runs at ZA 60$^\circ$ (16 OLE, 15 SLE), 2019 CS records scaled to the AECOM targets. Rust and MATLAB Seismic Tool outputs agree.
+    \item \textbf{Demand:} most of the displacement is static (12 mm lateral, 8 mm axial at rest). Earthquakes up to the SLE add about 3 mm on average and 6.4 mm at most. Largest run: 18.4\,mm lateral, 13.4\,mm axial, both from SLE 15 (strong vertical).
+    \item \textbf{Fragility:} up to the SLE, the probability of exceeding 20 / 20.5 mm is negligible.
+    \item \textbf{50-year probability:} between 0 and 2.0\%, governed entirely by events rarer than the SLE. The 1\% question stays open until a stripe above the SLE is run.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next steps}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Loads (run plan)}
+    \begin{enumerate}\small
+      \item Resolve the SLE 7 divergence (in progress) and add it back.
+      \item Validity pilot and \textbf{stripe above the SLE} (SLE $\times1.25$, about 5{,}160 yr): closes most of the tail gap. This is the key run for displacement.
+      \item OLE $\times1.87$ (454 yr): second interpolation interval (low weight for displacement).
+      \item Vertical sensitivity (branch B): SLE 15 shows that the vertical drives the largest lateral demand at ZA 60.
+      \item ZA 0$^\circ$ and 30$^\circ$ checks (axial may be worse at 0$^\circ$); rotated horizontals.
+    \end{enumerate}
+
+    \column{0.47\textwidth}
+    \textbf{Analysis}
+    \begin{itemize}\small
+      \item Pipeline ready: new campaigns are added as study files; stripes and ZAs are recognised from run metadata, and ZAs are weighted automatically.
+      \item Confirm limits, datum and probability target (GMT-REF-03054, OAD 03215); ZA weight source.
+      \item Hazard sensitivity: mean curve as the answer, fractile curves as a band (stripe RPs only).
+      \item Check the tail of the demand distribution once more runs per stripe are available (model $D - D_\text{static}$?).
+      \item Ask ata-run to flag non-finite runs (message drafted).
+      \item Combine with the stress failure mode for the system probability.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\appendix
+\section*{Backup}
+
+\begin{frame}{Backup: reproducing these results}
+  \footnotesize
+  \begin{tabular}{@{}p{4.2cm}p{10.4cm}@{}}
+    \toprule
+    Step & Files (in \texttt{disp\_fragility/}) \\
+    \midrule
+    Extract M1 peaks from S3 runs & \texttt{extract\_m1disp\_t04d\_z60\_2019cs.m}\\ & $\to$ \texttt{data/m1disp\_study\_t04d\_z60\_2019cs.mat} \\
+    Fragility, report, verification, figures & \texttt{post\_process\_newtool\_m1disp.m}\\ & $\to$ \texttt{data/m1disp\_fragility\_newtool.mat}, \texttt{figures/newtool/} \\
+    Core tests (regression, V1--V5) & \texttt{tests/test\_m1disp\_core.m} \\
+    Rust vs MATLAB Seismic Tool & \texttt{tests/verify\_rust\_vs\_st\_m1disp.m} \\
+    Record properties & \texttt{tools/record\_props.py} $\to$ \texttt{data/record\_props\_t04d\_z60\_2019cs.csv} \\
+    These slides & \texttt{slides/make\_slide\_figures.m}, \texttt{slides/m1disp\_newtool\_results.tex} \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  Settings: lognormal (normal as sensitivity), no extra record-to-record CoV, pchip, 4{,}000 bins, 50-yr life,
+  hazard range = first to last stripe, MC $10^5$ lives (seed 20261202). Base MATLAB, no toolboxes.
+  See \texttt{disp\_fragility/README.md}.
+\end{frame}
+
+\begin{frame}{Backup: verification tests}
+  \footnotesize
+  \begin{tabular}{@{}p{0.9cm}p{6.2cm}p{5.4cm}c@{}}
+    \toprule
+    Test & What it checks & Why it is a good test & Status \\
+    \midrule
+    R1--R3 & Old-tool data (S13, S12 cases 1--6) through the new pipeline reproduce the 14 reference $\Pf$ values
+             (normal, lognormal, extra CoV 0.10) to 3 decimals
+           & Moving the code into functions changed nothing & PASS \\
+    V1 & Limit below every demand: each event in the range fails, so $\Pf = 1-e^{-50(1/\mathrm{RP_{lo}}-1/\mathrm{RP_{hi}})}$
+       & Answer known by hand; checks the bin rates $\Delta\lambda_i$ & PASS \\
+    V2 & Demand without scatter that crosses the limit at a known RP
+       & Answer known by hand; checks the interpolation & PASS \\
+    V3 & 4{,}000 vs 8{,}000 bins: relative change $\le 10^{-3}$ & The integration grid is fine enough & PASS \\
+    V4 & Monte Carlo ($10^5$ lives) vs analytic 50-yr-max CDF and $\Pf$, within the 95\% sampling band
+       & Independent route to the same number (implementation check only) & PASS \\
+    V5 & Stripe with one zenith angle: mixture formula = plain sample mean and sd & ZA weighting reduces correctly & PASS \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  R: regression (old data, known results). V: verification (synthetic or new data, known answers).
+  $\mathrm{RP_{lo}}$, $\mathrm{RP_{hi}}$: first and last stripe. Code: \texttt{tests/test\_m1disp\_core.m}; run after any change to the core.
+\end{frame}
+
+\begin{frame}{Backup: data conventions (ata-run M1 output)}
+  \small
+  \begin{itemize}
+    \item \texttt{nonlinear.f32}: float32, little-endian, row-major, rows = output steps (1 kHz), columns $[t, \text{channels}]$; \texttt{nonlinear.json} names each channel (connector, element, grid, component, type, units).
+    \item M1 connectors per segment: \texttt{Actuator} (Z), \texttt{GapAxl} (Z), \texttt{GapRad} (X, Y). Static-support nodes have X, Y and Z; actuator-only nodes Z only.
+          Node number = \texttt{mod(grid, 1e4)} in \texttt{LoadspreaderActuatorInfo}.
+    \item Displacement = mirror relative to cell, segment frame, metres; gap (axial 6\,mm, radial 8\,mm) and gravity included.
+    \item The run's record is in \texttt{base\_acc.manifest.earthquake}; \texttt{provenance.export.earthquake} is the export's default and is not the record that was run.
+    \item A run is \emph{valid} if all its M1 peaks are finite; invalid runs are dropped with a warning.
+  \end{itemize}
+\end{frame}
+
+\end{document}

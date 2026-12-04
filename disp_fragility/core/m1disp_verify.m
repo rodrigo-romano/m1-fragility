@@ -7,7 +7,8 @@ function [ok, R] = m1disp_verify(R, opt)
 %   V3  bin convergence (nbins -> 2 nbins), every case and limited direction
 %   V4  Monte Carlo of lifetimes, first limited direction of each case:
 %       (a) CDF of the 50-yr max within the DKW 95% band, (b) P50 within 3 s.e.
-% opt.run_mc, opt.mc_Nsim, opt.mc_seed control V4. R(c).dir(k).mc is filled.
+% opt.run_mc, opt.mc_Nsim, opt.mc_seed, opt.mc_alpha (DKW band confidence 1 - alpha;
+% default 0.05) control V4. R(c).dir(k).mc is filled.
 
 fprintf('Verification\n');
 ok = true;
@@ -45,10 +46,11 @@ if isfield(opt, 'run_mc') && opt.run_mc
         dgrid = linspace(min(d.stats.mean) - 4*max(d.stats.sd) - 2, max(d.stats.max) + 10, 101);
         F_an = cdf50_analytic(d.dem, dgrid, R(c).rp_lo, R(c).rp_hi, opt.nbins, opt.T_life);
         F_mc = mean(bsxfun(@le, D50(:), dgrid), 1);
-        eps95 = sqrt(log(2/0.05)/(2*opt.mc_Nsim));
-        dmax = max(abs(F_mc - F_an));  pass = dmax <= eps95;
-        fprintf('  V4a MC CDF of 50-yr max, %s, %s: max|diff| = %.4f (95%% band %.4f)  %s\n', ...
-            R(c).name, d.name, dmax, eps95, pf_str(pass));
+        alpha = 0.05;  if isfield(opt, 'mc_alpha'), alpha = opt.mc_alpha; end
+        band = sqrt(log(2/alpha)/(2*opt.mc_Nsim));          % DKW band, confidence 1 - alpha
+        dmax = max(abs(F_mc - F_an));  pass = dmax <= band;
+        fprintf('  V4a MC CDF of 50-yr max, %s, %s: max|diff| = %.4f (%.1f%% band %.4f)  %s\n', ...
+            R(c).name, d.name, dmax, 100*(1 - alpha), band, pf_str(pass));
         ok = ok && pass;
         P_mc = mean(D50 > d.limit_mm);
         se = sqrt(max(P_mc*(1 - P_mc), 1/opt.mc_Nsim)/opt.mc_Nsim);

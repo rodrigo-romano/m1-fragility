@@ -6,10 +6,14 @@ some M1 segment relative to its cell by more than the static-support stroke allo
 `ata-run`). It also holds the regression path to the old-tool reference script
 `../post_process_s13_m1disp.m`.
 
-> **Status (2 Dec 2026).** First new-tool dataset analysed: export `t04d_z60` (zenith angle
-> 60°), 2019 CS records, OLE (100 yr) and SLE (2,475 yr) stripes, 31 valid runs. Within
-> 100–2,475 yr the exceedance probability is negligible. The 50-year probability lies
-> between 0 and 2.0%, decided by events rarer than the SLE, which no stripe covers yet. Slides:
+> **Status (4 Dec 2026).** Export `t04d_z60` (zenith angle 60°), 2019 CS records, four
+> stripes: OLE (100 yr), OLE×1.87 (454 yr), SLE (2,475 yr), SLE×1.25 (5,156 yr), 62 valid
+> runs (SLE 7 diverges at ×1 and ×1.25). Lateral exceedance per event is 3e-3 at 5,156 yr;
+> one run (SLE 15 ×1.25) reaches 20.6 mm. With the mean hazard curve the 50-year probability
+> lies between 0.0007% and 0.97%, decided by events rarer than the last stripe. With AECOM's
+> 95th fractile the conservative bound is 1.6% (bounding ×1.3: 2.3%). An updated model is
+> expected; the stripes will be rerun with SLE×1.36 or ×1.6 in place of ×1.25 (see
+> [Next run set](#next-run-set)). Slides:
 > [`slides/m1disp_newtool_results.pdf`](slides/m1disp_newtool_results.pdf). Results are
 > preliminary: the load set is incomplete (see [Limitations](#limitations-of-the-current-results)).
 
@@ -56,7 +60,8 @@ it before changing the analysis.
 **Reproduce the current results** (from MATLAB, in `disp_fragility/`):
 
 ```matlab
-extract_m1disp_t04d_z60_2019cs      % step B only (do_extract = false): rebuild the study file, seconds
+extract_m1disp_t04d_z60_2019cs      % x1 stripes; step B only (do_extract = false): rebuild the study file, seconds
+extract_m1disp_t04d_z60_2019cs_scaled  % OLEx1.87, SLEx1.25 (set do_extract = false to skip step A)
 post_process_newtool_m1disp         % fragility, report, verification, figures -> data/, figures/newtool/
 tests/test_m1disp_core              % regression + verification of the core (must print PASS)
 slides/make_slide_figures           % slide-only figures -> slides/figs/ (core figures come from figures/newtool/)
@@ -64,7 +69,7 @@ slides/make_slide_figures           % slide-only figures -> slides/figs/ (core f
 
 Then, for the slides: `cd slides && pdflatex m1disp_newtool_results && pdflatex m1disp_newtool_results`.
 
-Extracting from S3 (step A) takes about 4 h for 32 runs, limited by the network. It resumes
+Extracting from S3 (step A) takes 1–4 h for 32 runs, limited by the network. It resumes
 where it stopped: set `do_extract = true` in the driver. Runs already extracted are skipped.
 
 ---
@@ -76,6 +81,7 @@ disp_fragility/
   README.md                              this file
   M1_Displacement_Fragility_Dev_Context.md   background, decisions, open items, reference values (§7)
   extract_m1disp_t04d_z60_2019cs.m       driver: S3 runs -> per-run peaks -> study file (one per export/run set)
+  extract_m1disp_t04d_z60_2019cs_scaled.m  same, scaled stripes OLEx1.87 and SLEx1.25
   post_process_newtool_m1disp.m          driver: study files -> fragility, report, verification, figures
   adapters/                              data in: everything that knows a file format
     read_ata_m1disp.m                    one ata-run run -> M1 peaks per node (chunked reader)
@@ -83,6 +89,8 @@ disp_fragility/
     build_m1disp_study.m                 step B: per-run files -> study file (run table + per-node peaks)
     load_runs_newtool.m                  study files -> run table for the core (drops invalid runs)
     load_runs_s12s13.m                   old-tool S12/S13 peaks -> run table (regression only)
+    hazard_aecom_t01.m                   AECOM Addendum 2 Table 4-1 hazard curve, T = 0.1 s (mean)
+    hazard_rp_shift.m                    stripe RP under a hazard curve shifted in Sa (hazard cases)
   core/                                  analysis: knows only the run table
     m1disp_fragility.m                   cases, stripes, ZA weighting, fragility, hazard convolution
     m1disp_report.m, m1disp_verify.m, m1disp_plots.m
@@ -159,10 +167,20 @@ scaling s_ln by 0.5 / 1 / 1.5 / 2 gives 1e-15 / 4e-5 / 4e-3 / 0.02 at the SLE.
 Stripe means and standard deviations are interpolated with pchip in log10(RP), which gives
 `P(D > L | RP)` for any RP **between the first and the last stripe**. The parameters are
 interpolated, not P itself; the hazard convolution evaluates P at the centre RP_i of each bin.
-With two stripes, pchip reduces to a straight line in log10(RP). There is **no
+(With only two stripes, pchip reduces to a straight line in log10(RP).)
+
+*Reading the fragility curve* (Figure 2, and the right panel of the Step 3 slide):
+P(D > L | RP) is the probability that **one** earthquake of that return period exceeds the
+limit. It rises over many decades because the limit gets closer to the demand in units of
+spread: for the lateral limit, 10.5 ln-sd above the median at 454 yr, 4.0 at 2,475 yr and 2.7
+at 5,156 yr (median 14.0 → 15.1 mm, spread ×3). Only the top end matters for λ_F: events of
+2,475 yr or more are 2% of the events in range but 99% of λ_F. Values far below about 1e-3
+come from the fitted tail, not from observed runs; read them as "negligible".
+
+There is **no
 extrapolation**: `interp_dem` raises an error outside the stripe range and rejects negative
 dispersion. (The old script extrapolated, which made the standard deviation negative beyond
-2,475 yr.)
+its last stripe.)
 
 ### 4. Hazard convolution (primary result)
 
@@ -190,10 +208,32 @@ Events rarer than RP_max occur at rate 1/RP_max, and nothing is known about thei
 | tail at last stripe | P(D > L \| RP_max) / RP_max | rarer events behave like the last stripe (still optimistic) |
 | tail = 1 | 1 / RP_max | every rarer event fails (conservative) |
 
-With RP_max = 2,475 yr the conservative bound alone is 1 − exp(−50/2475) = 2.0%. The spread of
-the three values measures what stripes above RP_max could change.
+With RP_max = 5,156 yr (mean hazard) the conservative bound alone is 1 − exp(−50/5156) = 0.97%
+(2.0% with RP_max = 2,475 yr). The spread of the three values measures what stripes above
+RP_max could change.
 
-### 6. Other outputs
+### 6. Hazard-curve uncertainty (hazard cases)
+
+The hazard curve enters only through the return period of each stripe; the runs do not change.
+AECOM provides mean hazard curves only (Addendum 2, Table 4-1). Epistemic uncertainty is given as
+fractile *spectra* at 100 and 2,475 yr (Tables 5-1, 5-2), i.e. fractiles of Sa at a fixed rate.
+A variant curve is defined as Sa_var(RP) = f(RP) · Sa_mean(RP), and a stripe at intensity Sa_s
+gets the RP that solves f(RP) · Sa_mean(RP) = Sa_s (`hazard_rp_shift`). Each variant is a
+separate case (`group_vars` includes `hazard`), with its own fragility, P50 and verification.
+
+| Case (`opt.hazard`) | f | Basis | Stripe RP (yr) |
+|---|---|---|---|
+| `mean` | 1 | Table 4-1: **the result** (λ_F is linear in the hazard, so the mean curve gives the mean failure rate) | 100, 454, 2,475, 5,156 |
+| `95th` | 1.22 at 100 yr, 1.16 at 2,475 yr | AECOM fractile UHS, T = 0.1 s | 65, 281, 1,527, 3,142 |
+| `1.3x` | 1.3 | bounding: 95th plus an allowance for what the logic tree omits (rate of Mw > 8.5 between 1/200 and 1/500 yr); also the proxy in `../post_process_s97_stress.m` | 57, 232, 1,117, 2,185 |
+
+For the 95th, f is interpolated in log10(RP) between 100 and 2,475 yr and held constant outside
+(AECOM gives nothing else). Lower fractiles (e.g. 5th: 0.74 / 0.70) are not run: they only move
+the result away from the target and add nothing to a compliance decision. Report the mean case as the result and the others as a band. AECOM
+fractile hazard curves at 0.1 s, if obtained, replace these cases (`hazard_rp_shift` would then
+read the stripe RP from the fractile curve instead of applying a factor: a small extension).
+
+### 7. Other outputs
 
 - **Deaggregation**: cumulative share of λ_F versus RP. Shows which intensities cause the
   failures, i.e. where additional runs are worth spending.
@@ -202,11 +242,14 @@ the three values measures what stripes above RP_max could change.
 - **Lateral OR axial**: the joint behaviour is not modelled, so the system rate is bounded by
   max(λ_lat, λ_ax) ≤ λ ≤ λ_lat + λ_ax (`R(c).union`).
 
-### 7. Monte Carlo: verification only
+### 8. Monte Carlo: verification only
 
-`mc_lifetime_max` simulates 10⁵ 50-year lives: Poisson arrivals, RP sampled continuously
+`mc_lifetime_max` simulates 10⁶ 50-year lives: Poisson arrivals, RP sampled continuously
 from the hazard (1/RP = 1/RP_max + u (1/RP_min − 1/RP_max)), demand drawn from the stripe
-model, maximum per life. It must reproduce the analytic CDF of the 50-year maximum (test V4).
+model, maximum per life. It must reproduce the analytic CDF of the 50-year maximum (test V4),
+within a 99.9% DKW band (0.0019 for 10⁶ lives). The 99.9% level keeps chance failures at about
+1 in 1,000 per case, which matters as cases multiply (hazard cases, ZAs, configurations); 10⁶
+lives keep the band narrow enough to catch a ~0.6% error in the event rate. Run time is negligible.
 **It is not a second estimate of the result.** It checks the implementation of the hazard
 convolution, which is exact for this limit state.
 
@@ -270,16 +313,17 @@ Set in `post_process_newtool_m1disp.m`; defaults of `m1disp_fragility` in bracke
 
 | Field | Current value | Meaning |
 |---|---|---|
-| `study_files` | `data/m1disp_study_t04d_z60_2019cs.mat` | study files to combine |
+| `study_files` | `data/m1disp_study_t04d_z60_2019cs.mat`, `…_2019cs_scaled.mat` | study files to combine |
 | `dirs` | lateral 20 mm, axial_comp 20.5 mm, axial_lift NaN | demand column, limit (NaN = statistics only), `offset_mm` added to the demand, optional `label` for plots |
-| `group_vars` | `"config"` | one independent result (*case*) per value; add `"za_deg"` for one result per zenith angle |
+| `group_vars` | `["config", "hazard"]` [`"config"`] | one independent result (*case*) per combination; add `"za_deg"` for one result per zenith angle |
+| `hazard` | mean, 95th, 1.3x | hazard cases: `name`, `sa_factor` (scalar or values at `rp_ref`), `rp_ref` (yr); see Method §6 |
 | `za_weights` | deg [0 30 60], w [7 3 2]/12 | time at each ZA, used when a stripe has several ZAs |
 | `model` | `'lognormal'` [`'normal'`] | stripe distribution; `models_sensitivity` reruns with others |
 | `cov_rr` | 0 | assumed extra record-to-record CoV (sensitivity) |
 | `interp` | `'pchip'` | interpolation in log10 RP |
 | `rp_lo`, `rp_hi` | `[]` | hazard range; `[]` = first / last stripe of each case |
 | `nbins`, `T_life` | 4000, 50 | bins in the convolution, life (yr) |
-| `run_mc`, `mc_Nsim`, `mc_seed` | true, 1e5, 20261202 | Monte Carlo verification (V4) |
+| `run_mc`, `mc_Nsim`, `mc_alpha`, `mc_seed` | true, 1e6, 0.001, 20261202 | Monte Carlo verification (V4); `mc_alpha`: DKW band at confidence 1 − alpha [0.05] |
 | `fig_dir` | `figures/newtool` | PDF copies of the figures (`''` = screen only) |
 | `save_file` | `data/m1disp_fragility_newtool.mat` | saves `opt, R, sens, runs, dropped, ver_ok` |
 
@@ -299,8 +343,11 @@ The pipeline organises everything from the run table. New data need **no change 
    - `out_dir` and `study_file` (new names, so that sets do not overwrite each other);
    - `opt.stripe` and **`opt.rp_yr`** for every campaign. RP comes from the record scaling and
      AECOM Addendum 2, Table 4-1 (T = 0.1 s, log-log interpolation). For example, SLE × 1.25
-     (1.921 g) → about 5,160 yr; OLE × 1.87 (0.851 g) → 454 yr (see
-     `../seismic_load_design/`).
+     (1.921 g) → 5,156 yr; OLE × 1.87 (0.851 g) → 454 yr (see
+     `../seismic_load_design/`). These are mean-hazard RPs; the hazard cases are derived from
+     them in `post_process_newtool_m1disp.m`.
+   - Field names of `opt.stripe` and `opt.rp_yr` are `matlab.lang.makeValidName(campaign)`:
+     a campaign `sle_short_2019_scale1.25` is written `sle_short_2019_scale1_25`.
    - Run with `do_extract = true`. It resumes after interruptions; check the log for invalid runs.
 2. **Add the study file** to `opt.study_files` in `post_process_newtool_m1disp.m` and run it.
 
@@ -309,7 +356,7 @@ What happens automatically:
 | New data | Effect |
 |---|---|
 | Another stripe (same export and configuration) | new point on the fragility curve; hazard range grows to the new first/last stripe |
-| A stripe above the SLE | narrows the tail bounds (the main open item for displacement) |
+| A stripe above the last one | narrows the tail bounds (the main open item for displacement) |
 | Other zenith angles of the same configuration | runs with the same `rp_yr` are combined with `za_weights`; missing ZAs renormalise with a warning |
 | A different support configuration | separate case (own curves and P50), compared on the same plots |
 | `group_vars = ["config", "za_deg"]` | one result per zenith angle instead of the weighted combination |
@@ -326,6 +373,28 @@ What happens automatically:
   the fragility.
 - Same records in different sets: `run_id` includes the export, so ZA 0/30/60 runs of the same
   campaign do not collide.
+- Folder names may contain dots (`…_scale1.25`): the adapters split paths on `/`, not with
+  `fileparts`, which would take `.25` for an extension.
+- A run that stopped with `diverged.json` and no `summary.json` is reported as not extracted
+  (expected; it is not in the run table).
+
+### Next run set
+
+An updated model is expected, after which all stripes are rerun. Replace SLE×1.25 by a higher
+last stripe. The conservative bound, 1 − exp(−50/RP_max), is below 1% when RP_max ≥ 4,975 yr
+on the hazard curve in use, i.e. a last stripe at:
+
+| Hazard case | Sa(0.1 s) needed | SLE scale | Bound at SLE×1.36 | Bound at SLE×1.6 |
+|---|---|---|---|---|
+| mean | 1.90 g | ×1.24 | 0.72% | 0.40% |
+| 95th | 2.21 g | ×1.43 | 1.20% | 0.69% |
+| 1.3x | 2.47 g | ×1.61 | 1.73% | 1.02% |
+
+SLE×1.6 (Sa = 2.46 g, mean RP 12,574 yr) closes the bound for all cases, provided the model is
+valid at that level (validity pilot). For the new stripe set `opt.rp_yr` in the driver from Table
+4-1 (e.g. ×1.36: 6,883 yr; ×1.6: 12,574 yr); the hazard cases follow automatically. Rerunning
+with a new model means new exports: keep the old results apart (new study files, do not mix
+model versions within a fragility).
 
 ---
 
@@ -339,7 +408,7 @@ Run `tests/test_m1disp_core.m` after **any** change to `core/`. It must print `P
 | V1 | limit below the demand floor: P50 = 1 − exp(−50 (1/RP_lo − 1/RP_hi)) |
 | V2 | deterministic demand linear in log10 RP (test input): known crossing |
 | V3 | bin convergence, nbins → 2·nbins, relative change ≤ 1e-3 |
-| V4 | Monte Carlo: (a) CDF of the 50-yr maximum within the DKW 95% band (0.0043 for 10⁵ lives); (b) P50 within 3 standard errors |
+| V4 | Monte Carlo, per case: (a) CDF of the 50-yr maximum within the DKW 99.9% band (0.0019 for 10⁶ lives); (b) P50 within 3 standard errors |
 | V5 | single-ZA stripe = plain sample mean and std |
 
 `post_process_newtool_m1disp.m` runs V1–V4 on the new data as well (`Verification overall: PASS`).
@@ -359,9 +428,9 @@ and the union bounds. `m1disp_plots` draws (and saves as `m1disp_fig<n>.pdf`):
 
 | Figure | Content | How to read |
 |---|---|---|
-| 1 | runs (marker per ZA) and stripe mean ± 1 sd per direction | spread and trend of the demand; dashed = limit. The straight line between stripes is a guide only |
+| 1 | runs (marker per ZA) and stripe mean ± 1 sd per direction (first case); stripe means of the other cases | spread and trend of the demand; dashed = limit. Other hazard cases: same means, moved along the RP axis |
 | 2 | fragility P(D > L \| RP), log scale | circles = stripes; curve = interpolation. Very small values come from the fitted tail, not from observed runs |
-| 3 | 50-yr exceedance P(D₅₀ > d) | read at the limit (dash-dot). Dotted: tail 0; solid: tail at last stripe; dashed: tail = 1. The left plateau is the probability of at least one event ≥ RP_lo in 50 yr (38% for RP_lo = 100 yr) |
+| 3 | 50-yr exceedance P(D₅₀ > d) | read at the limit (dash-dot). Dotted: tail 0; solid: tail at last stripe; dashed: tail = 1; colour = case. The left plateau is the probability of at least one event in the stripe range in 50 yr (39% for the mean case) |
 | 4 | deaggregation | cumulative share of λ_F vs RP; a late rise means that failures come from the strongest events |
 | 5 | Monte Carlo verification | dots must lie on the line (within the DKW band); the left plateau is the probability of no event in range |
 
@@ -372,30 +441,26 @@ The structure `R(c)` saved in the results file holds everything: `R(c).stripes`,
 
 ## Limitations of the current results
 
-Current dataset: `t04d_z60`, 2019 CS records, OLE (16 runs) and SLE (15 runs; SLE 7
-diverged numerically and is excluded).
+Current dataset: `t04d_z60`, 2019 CS records, OLE and OLE×1.87 (16 runs each), SLE and
+SLE×1.25 (15 runs each; SLE 7 diverged numerically at both levels and is excluded).
 
-- **Two stripes**: one interpolation interval, nothing above 2,475 yr. The 50-year probability
-  is an interval (0–2.0%), and the 1% target lies inside it.
+- **Four stripes**, nothing above 5,156 yr. The 50-year probability is an interval
+  (0.0007–0.97%, mean hazard); the conservative bound is just below the 1% target and above it
+  for the 95th and 1.3x hazard cases (1.6% and 2.3%).
 - **One zenith angle (60°)**: no ZA weighting. Axial gravity load is largest at ZA 0°, so axial
   demand may be higher there.
 - **One orientation** per record (no rotated horizontals) and **one support configuration**.
-- **15 SLE runs**: the far tail of the demand distribution, which the fragility at 20 mm relies
-  on (about 4 standard deviations above the SLE median), is not observed.
+- **15 runs per SLE stripe**: the upper tail of the demand rests on one record (SLE 15). At
+  SLE×1.25 one run of 15 exceeds 20 mm, while the fitted lognormal gives a 4.5% chance of that:
+  the fitted tail may be thin.
 - **Vertical input** about half of AECOM's vertical target (branch B pending). The largest run
   (SLE 15, vertical PGA 1.32 g) shows that the vertical drives lateral demand at ZA 60°.
 - **Limits, datum and probability target** are working assumptions (dev context §2, §9).
   Lift-off has no limit; per-axis OAD limits and segment rotations are not checked.
-- **Hazard-curve uncertainty** is not included. Recommendation:
-  1. Point estimate with the mean hazard curve: λ_F is linear in the hazard rates, so the mean
-     curve gives the mean failure rate. Confirm that AECOM Addendum 2, Table 4-1 is the mean curve.
-  2. Sensitivity with fractile curves (16/84% or 5/95%): reassign the stripe return periods
-     (`opt.rp_yr` per campaign) and rerun; no code change. The runs do not change.
-  3. Report the fractile results as a band around the mean result, next to the tail bounds.
-
-  First estimate, with the proxy of the stress study (`../post_process_s97_stress.m`: 95%
-  fractile ≈ Sa/1.3 at the same rate): OLE 100 → 57 yr, SLE 2,475 → 1,117 yr, conservative
-  tail bound 2.0% → 4.4%.
+- **Hazard-curve uncertainty** is represented by approximate cases built from AECOM's fractile
+  spectra at two return periods (Method §6), not by fractile hazard curves, which AECOM has not
+  provided. The fractiles also omit some uncertainty (rate of Mw > 8.5, the 0.7 rock factor,
+  ground-motion model coverage); the 1.3x case is a judgement allowance for it.
 
 ---
 

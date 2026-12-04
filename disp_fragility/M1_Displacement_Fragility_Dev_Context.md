@@ -6,10 +6,13 @@ Put this file in the repository (e.g. `docs/`) and point to it from `CLAUDE.md`
 (`M1_Fragility_Analysis_Project_Handoff_Note.md`, Rev 4, 4 Nov 2026), which remains the
 status page for the overall fragility work.
 
-**Status (2 Dec 2026):** the new-tool pipeline of §8 is in place (`README.md` in this folder:
+**Status (4 Dec 2026):** the new-tool pipeline of §8 is in place (`README.md` in this folder:
 method, user guide, adding data). The core reproduces §7 in MATLAB R2022b (`tests/test_m1disp_core.m`,
-all PASS). First new-tool results: `t04d_z60`, 2019 CS, OLE + SLE, 31 valid runs;
-P₅₀ = 0 to 2.0% (tail-governed), slides in `slides/`. The remainder of this file is the original context.
+all PASS; V4 now 10⁶ lives, 99.9% band). New-tool results: `t04d_z60`, 2019 CS, four stripes
+(OLE, OLE×1.87, SLE, SLE×1.25; 100–5,156 yr), 62 valid runs; P₅₀ (lateral, mean hazard) =
+0.0007% to 0.97% (tail-governed). Hazard cases: AECOM 95th fractile spectra and a bounding
+×1.3: conservative bound 1.6% and 2.3%. Next: rerun the stripes with the updated model, last
+stripe SLE×1.36 or ×1.6 instead of ×1.25 (README, *Next run set*). Slides in `slides/`. The remainder of this file is the original context.
 
 **Original next task (done):** write the displacement fragility script for the **new Seismic Tool** results,
 based on `post_process_s13_m1disp.m`. The analysis core should carry over unchanged; the main

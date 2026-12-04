@@ -59,9 +59,10 @@ if ~isfile(f_sum)
 end
 S  = jsondecode(fileread(f_sum));
 J  = jsondecode(fileread(fullfile(run_dir, 'job.json')));
-[up, rec] = fileparts(strip(string(run_dir), 'right', filesep));
-[up, campaign] = fileparts(up);
-[~, export] = fileparts(up);
+% Path parts by splitting, not fileparts: folder names such as
+% SLE_short_2019_7_scale1.25 contain a dot that fileparts takes for an extension.
+pp = split(strip(string(run_dir), 'right', filesep), filesep);
+rec = pp(end);  campaign = pp(end-1);  export = pp(end-2);
 meta = struct();
 meta.run_dir    = string(run_dir);
 meta.record     = string(J.record);

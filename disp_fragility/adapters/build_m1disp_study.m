@@ -8,6 +8,8 @@ function S = build_m1disp_study(a_files, out_file, opt)
 %   .study    study label (string)
 %   .stripe   struct campaign -> stripe label, e.g. struct('sle_short_2019', "SLE")
 %   .rp_yr    struct campaign -> return period (yr) of the stripe (NaN if unknown)
+%             Field names are matlab.lang.makeValidName(campaign): a campaign
+%             such as sle_short_2019_scale1.25 is looked up as sle_short_2019_scale1_25.
 %   .xlsx     LoadspreaderActuatorInfo xlsx (node coordinates), '' to skip
 %
 % Saved in out_file (and returned):
@@ -128,8 +130,9 @@ for i = 1:n
     m = Rs{i}.meta;
     za = str2double(regexp(m.model, '_z(\d+)', 'tokens', 'once'));
     stripe = "";  rp = NaN;
-    if isfield(opt, 'stripe') && isfield(opt.stripe, m.campaign), stripe = string(opt.stripe.(m.campaign)); end
-    if isfield(opt, 'rp_yr')  && isfield(opt.rp_yr,  m.campaign), rp = opt.rp_yr.(m.campaign); end
+    fc = matlab.lang.makeValidName(m.campaign);   % e.g. ole_short_2019_scale1.87 -> ..._scale1_87
+    if isfield(opt, 'stripe') && isfield(opt.stripe, fc), stripe = string(opt.stripe.(fc)); end
+    if isfield(opt, 'rp_yr')  && isfield(opt.rp_yr,  fc), rp = opt.rp_yr.(fc); end
     % Valid run: every M1 peak finite (a diverged simulation gives Inf/NaN)
     hd_all = [nodes.has_x, nodes.has_y, nodes.has_z].';
     pk_i = [pk.ux_max(i, :); pk.uy_max(i, :); pk.uz_max(i, :); ...

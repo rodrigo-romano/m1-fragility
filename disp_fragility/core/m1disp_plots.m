@@ -4,7 +4,10 @@ function m1disp_plots(R, opt, fig0, out_dir)
 %   out_dir (optional): also save each figure as out_dir/m1disp_fig<n>.pdf
 %   (vector). Direction labels: opt.dirs(k).label if present, else the name
 %   with '_' -> ' '.
-%   fig0 + 1  runs (marker per ZA) and stripe mean +/- 1 sd, every direction
+%   Legend labels: case names without the parts common to all cases.
+%   fig0 + 1  runs (marker per ZA) and stripe mean +/- 1 sd, every direction;
+%             with several cases, runs and sd bars for the first case only,
+%             stripe means for the others
 %   fig0 + 2  fragility P(D > L | RP), limited directions
 %   fig0 + 3  50-yr exceedance curves: tail 0 (dotted), at last stripe (solid), = 1 (dashed)
 %   fig0 + 4  deaggregation (cumulative share of lambda_F)
@@ -19,15 +22,20 @@ co  = lines(max(numel(R), 2));
 mk  = containers.Map({0, 30, 60}, {'o', 's', '^'});
 nd  = numel(R(1).dir);
 lim = find(arrayfun(@(d) isfinite(d.limit_mm), R(1).dir));
-names = cellstr([R.name]);
+names = case_labels([R.name]);
 xl = [log10(min([R.rp_lo])) - 0.2, log10(max([R.rp_hi])) + 0.2];
 
 % 1: runs and stripe statistics
-newfig(fig0 + 1, nd);
+newfig(fig0 + 1, nd);  ax1 = gobjects(0);
 for k = 1:nd
     subplot(1, nd, k); hold on; h = gobjects(0);
     for c = 1:numel(R)
-        d = R(c).dir(k);  x = log10(R(c).rp) + 0.02*(c - (numel(R) + 1)/2);
+        d = R(c).dir(k);  x = log10(R(c).rp);
+        if c > 1   % other cases (e.g. hazard variants): stripe means only
+            h(end+1) = plot(x, d.stats.mean, '-s', 'Color', co(c, :), 'LineWidth', 1.2, ...
+                'MarkerFaceColor', co(c, :), 'MarkerSize', 5); %#ok<AGROW>
+            continue
+        end
         for j = 1:numel(R(c).rp)
             for z = unique(d.za{j}).'
                 m = 'd'; if isKey(mk, z), m = mk(z); end
@@ -43,12 +51,13 @@ for k = 1:nd
     xlabel('log_{10}(return period, yr)'); ylabel(sprintf('Peak %s (mm)', lab{k}), 'Interpreter', 'none');
     title({lab{k}, 'o ZA0, s ZA30, \^ ZA60; mean \pm 1 sd'}, 'Interpreter', 'tex', ...
         'FontWeight', 'normal', 'FontSize', 11);
-    legend(h, names, 'Location', 'northwest', 'Interpreter', 'none');
+    ax1(k) = gca; h1 = h; %#ok<AGROW>
 end
+legend_top(ax1, h1, names);
 
 % 2: fragility curves
 % (log scale: the probabilities span many decades; zeros are not drawn)
-newfig(fig0 + 2, numel(lim));
+newfig(fig0 + 2, numel(lim));  ax2 = gobjects(0);
 for ii = 1:numel(lim)
     k = lim(ii); subplot(1, numel(lim), ii); h = gobjects(0); pmin = 1;
     for c = 1:numel(R)
@@ -61,11 +70,12 @@ for ii = 1:numel(lim)
     grid on; xlabel('Return period (yr)'); ylabel('P(D > L | RP)');
     ylim([max(1e-20, pmin/10) 1]); xlim(10.^xl);
     title(sprintf('Fragility, %s, L = %.1f mm', lab{k}, R(1).dir(k).limit_mm), 'Interpreter', 'none');
-    if ~isempty(h), legend(h, names, 'Location', 'northwest', 'Interpreter', 'none'); end
+    ax2(ii) = gca; if ~isempty(h), h2 = h; end %#ok<AGROW>
 end
+if exist('h2', 'var'), legend_top(ax2, h2, names); end
 
 % 3: 50-yr exceedance curves with tail bounds
-newfig(fig0 + 3, numel(lim));
+newfig(fig0 + 3, numel(lim));  ax3 = gobjects(0);
 for ii = 1:numel(lim)
     k = lim(ii); subplot(1, numel(lim), ii); h = gobjects(0);
     lo_d = min(arrayfun(@(Rc) min(Rc.dir(k).stats.mean), R)) - 3;
@@ -88,11 +98,12 @@ for ii = 1:numel(lim)
     xlabel(sprintf('50-yr maximum %s d (mm)', lab{k}), 'Interpreter', 'none');
     ylabel('P(D_{50} > d) (%)');
     title({lab{k}, 'solid: tail at last stripe; dotted: none; dashed: 1'}, 'FontWeight', 'normal', 'FontSize', 11);
-    if ~isempty(h), legend(h, names, 'Location', 'southwest', 'Interpreter', 'none'); end
+    ax3(ii) = gca; if ~isempty(h), h3 = h; end %#ok<AGROW>
 end
+if exist('h3', 'var'), legend_top(ax3, h3, names); end
 
 % 4: deaggregation
-newfig(fig0 + 4, numel(lim));
+newfig(fig0 + 4, numel(lim));  ax4 = gobjects(0);
 for ii = 1:numel(lim)
     k = lim(ii); subplot(1, numel(lim), ii); h = gobjects(0); nm = {};
     for c = 1:numel(R)
@@ -109,8 +120,9 @@ for ii = 1:numel(lim)
     end
     grid on; xlabel('Return period (yr)'); ylabel('Cumulative share of \lambda_F (%)');
     title(sprintf('Deaggregation, %s (within range)', lab{k}), 'Interpreter', 'none');
-    if ~isempty(h), legend(h, nm, 'Location', 'northwest', 'Interpreter', 'none'); end
+    ax4(ii) = gca; if ~isempty(h), h4 = h; nm4 = nm; end %#ok<AGROW>
 end
+if exist('h4', 'var'), legend_top(ax4, h4, nm4); end
 
 % 5: Monte Carlo verification
 has_mc = arrayfun(@(Rc) any(arrayfun(@(d) isfield(d, 'mc') && ~isempty(d.mc), Rc.dir)), R);
@@ -138,11 +150,35 @@ if ~isempty(out_dir)
 end
 end
 
+function legend_top(ax, h, names)
+% One horizontal legend for the figure, above the panels (outside the plots).
+if numel(h) < 2, legend(ax(1), h, names, 'Location', 'northwest', 'Interpreter', 'none'); return; end
+lg = legend(ax(1), h, names, 'Orientation', 'horizontal', 'Interpreter', 'none');
+lg.Units = 'normalized';
+for a = ax(isgraphics(ax))
+    p = a.Position;  a.Position = [p(1) p(2) p(3) 0.85*p(4)];
+end
+lg.Position(1) = 0.5 - lg.Position(3)/2;
+lg.Position(2) = 0.995 - lg.Position(4);
+end
+
+function lab = case_labels(names)
+% Case names "a | b | c" without the parts shared by every case.
+parts = cellfun(@(s) strtrim(split(s, '|')), cellstr(names), 'UniformOutput', false);
+np = cellfun(@numel, parts);
+lab = cellstr(names);
+if numel(names) < 2 || any(np ~= np(1)), return; end
+P = [parts{:}];                                    % np(1) x ncases
+keep = arrayfun(@(i) numel(unique(P(i, :))) > 1, 1:np(1));
+if ~any(keep), return; end
+lab = arrayfun(@(c) strjoin(P(keep, c).', ' | '), 1:numel(names), 'UniformOutput', false);
+end
+
 function newfig(n, npanel)
 % Figure sized for export (cm), one panel per direction side by side.
 f = figure(n); clf(f);
 w = min(32, 4 + 11*npanel);
-set(f, 'Units', 'centimeters', 'Position', [2 2 w 11], 'PaperUnits', 'centimeters', ...
-    'PaperSize', [w 11], 'PaperPosition', [0 0 w 11], 'Color', 'w', ...
+set(f, 'Units', 'centimeters', 'Position', [2 2 w 12], 'PaperUnits', 'centimeters', ...
+    'PaperSize', [w 12], 'PaperPosition', [0 0 w 12], 'Color', 'w', ...
     'DefaultAxesFontSize', 13, 'DefaultTextFontSize', 13, 'DefaultLegendFontSize', 12);
 end

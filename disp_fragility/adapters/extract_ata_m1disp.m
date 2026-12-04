@@ -23,8 +23,8 @@ n = numel(run_dirs);
 done = false(n, 1);
 t_all = tic;
 for i = 1:n
-    [up, rec] = fileparts(strip(run_dirs(i), 'right', filesep));
-    [~, campaign] = fileparts(up);
+    pp = split(strip(run_dirs(i), 'right', filesep), filesep);   % not fileparts: names may contain '.'
+    rec = pp(end);  campaign = pp(end-1);
     f_out = fullfile(out_dir, sprintf('m1disp_%s_%s.mat', campaign, rec));
     if isfile(f_out) && ~o.overwrite
         fprintf('[%2d/%d] %s/%s: exists, skipped\n', i, n, campaign, rec);

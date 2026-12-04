@@ -23,7 +23,7 @@ opt.dirs = struct('name', {'radial', 'axial'}, 'field', {'d_lat_mm', 'd_ax_unsig
 opt.group_vars = "config";
 opt.za_weights = struct('deg', [0 30 60], 'w', [7 3 2]/12);
 opt.interp = 'pchip';  opt.nbins = 4000;  opt.T_life = 50;
-opt.run_mc = true;  opt.mc_Nsim = 1e5;  opt.mc_seed = 20261106;
+opt.run_mc = true;  opt.mc_Nsim = 1e6;  opt.mc_alpha = 0.001;  opt.mc_seed = 20261106;
 tol = 6e-4;   % percentage points
 ok = true;
 

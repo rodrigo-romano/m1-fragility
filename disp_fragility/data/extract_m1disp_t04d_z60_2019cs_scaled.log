@@ -1,0 +1,107 @@
+32 runs, 245 GB of nonlinear.f32
+[ 1/32] sle_short_2019_scale1.25/SLE_short_2019_15_scale1.25: reading ...
+[ 1/32] sle_short_2019_scale1.25/SLE_short_2019_15_scale1.25: done, T = 10.3 s, 0.6 GB in 3 s (208 MB/s); max lateral 20.55 mm
+[ 2/32] sle_short_2019_scale1.25/SLE_short_2019_16_scale1.25: reading ...
+[ 2/32] sle_short_2019_scale1.25/SLE_short_2019_16_scale1.25: done, T = 23.3 s, 1.3 GB in 45 s (29 MB/s); max lateral 14.65 mm
+[ 3/32] ole_short_2019_scale1.87/OLE_short_2019_13_scale1.87: reading ...
+[ 3/32] ole_short_2019_scale1.87/OLE_short_2019_13_scale1.87: done, T = 26.8 s, 1.5 GB in 36 s (42 MB/s); max lateral 13.79 mm
+[ 4/32] ole_short_2019_scale1.87/OLE_short_2019_15_scale1.87: reading ...
+[ 4/32] ole_short_2019_scale1.87/OLE_short_2019_15_scale1.87: done, T = 30.0 s, 1.7 GB in 44 s (38 MB/s); max lateral 14.59 mm
+[ 5/32] ole_short_2019_scale1.87/OLE_short_2019_14_scale1.87: reading ...
+[ 5/32] ole_short_2019_scale1.87/OLE_short_2019_14_scale1.87: done, T = 40.0 s, 2.3 GB in 48 s (47 MB/s); max lateral 13.26 mm
+[ 6/32] ole_short_2019_scale1.87/OLE_short_2019_16_scale1.87: reading ...
+[ 6/32] ole_short_2019_scale1.87/OLE_short_2019_16_scale1.87: done, T = 48.0 s, 2.7 GB in 47 s (57 MB/s); max lateral 13.98 mm
+[ 7/32] ole_short_2019_scale1.87/OLE_short_2019_2_scale1.87: reading ...
+[ 7/32] ole_short_2019_scale1.87/OLE_short_2019_2_scale1.87: done, T = 48.8 s, 2.8 GB in 54 s (51 MB/s); max lateral 14.68 mm
+[ 8/32] sle_short_2019_scale1.25/SLE_short_2019_9_scale1.25: reading ...
+[ 8/32] sle_short_2019_scale1.25/SLE_short_2019_9_scale1.25: done, T = 59.5 s, 3.4 GB in 77 s (44 MB/s); max lateral 16.12 mm
+[ 9/32] ole_short_2019_scale1.87/OLE_short_2019_12_scale1.87: reading ...
+[ 9/32] ole_short_2019_scale1.87/OLE_short_2019_12_scale1.87: done, T = 59.8 s, 3.4 GB in 56 s (60 MB/s); max lateral 13.75 mm
+[10/32] ole_short_2019_scale1.87/OLE_short_2019_3_scale1.87: reading ...
+[10/32] ole_short_2019_scale1.87/OLE_short_2019_3_scale1.87: done, T = 60.0 s, 3.4 GB in 58 s (58 MB/s); max lateral 14.29 mm
+[11/32] sle_short_2019_scale1.25/SLE_short_2019_7_scale1.25: reading ...
+[11/32] sle_short_2019_scale1.25/SLE_short_2019_7_scale1.25: FAILED: /home/rromano/mnt/runs/t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_7_scale1.25: no summary.json, the run did not finish.
+[12/32] sle_short_2019_scale1.25/SLE_short_2019_14_scale1.25: reading ...
+[12/32] sle_short_2019_scale1.25/SLE_short_2019_14_scale1.25: done, T = 85.0 s, 4.8 GB in 83 s (58 MB/s); max lateral 14.65 mm
+[13/32] ole_short_2019_scale1.87/OLE_short_2019_11_scale1.87: reading ...
+[13/32] ole_short_2019_scale1.87/OLE_short_2019_11_scale1.87: done, T = 87.0 s, 4.9 GB in 109 s (45 MB/s); max lateral 13.61 mm
+[14/32] sle_short_2019_scale1.25/SLE_short_2019_11_scale1.25: reading ...
+[14/32] sle_short_2019_scale1.25/SLE_short_2019_11_scale1.25: done, T = 89.7 s, 5.1 GB in 85 s (60 MB/s); max lateral 16.11 mm
+[15/32] sle_short_2019_scale1.25/SLE_short_2019_10_scale1.25: reading ...
+[15/32] sle_short_2019_scale1.25/SLE_short_2019_10_scale1.25: done, T = 90.0 s, 5.1 GB in 76 s (67 MB/s); max lateral 15.45 mm
+[16/32] ole_short_2019_scale1.87/OLE_short_2019_10_scale1.87: reading ...
+[16/32] ole_short_2019_scale1.87/OLE_short_2019_10_scale1.87: done, T = 100.0 s, 5.6 GB in 74 s (76 MB/s); max lateral 14.65 mm
+[17/32] ole_short_2019_scale1.87/OLE_short_2019_9_scale1.87: reading ...
+[17/32] ole_short_2019_scale1.87/OLE_short_2019_9_scale1.87: done, T = 148.0 s, 8.3 GB in 101 s (82 MB/s); max lateral 14.07 mm
+[18/32] sle_short_2019_scale1.25/SLE_short_2019_13_scale1.25: reading ...
+[18/32] sle_short_2019_scale1.25/SLE_short_2019_13_scale1.25: done, T = 150.0 s, 8.5 GB in 108 s (78 MB/s); max lateral 14.17 mm
+[19/32] ole_short_2019_scale1.87/OLE_short_2019_5_scale1.87: reading ...
+[19/32] ole_short_2019_scale1.87/OLE_short_2019_5_scale1.87: done, T = 160.0 s, 9.0 GB in 118 s (77 MB/s); max lateral 14.18 mm
+[20/32] ole_short_2019_scale1.87/OLE_short_2019_6_scale1.87: reading ...
+[20/32] ole_short_2019_scale1.87/OLE_short_2019_6_scale1.87: done, T = 161.1 s, 9.1 GB in 107 s (85 MB/s); max lateral 14.37 mm
+[21/32] sle_short_2019_scale1.25/SLE_short_2019_8_scale1.25: reading ...
+[21/32] sle_short_2019_scale1.25/SLE_short_2019_8_scale1.25: done, T = 163.1 s, 9.2 GB in 116 s (79 MB/s); max lateral 15.24 mm
+[22/32] ole_short_2019_scale1.87/OLE_short_2019_7_scale1.87: reading ...
+[22/32] ole_short_2019_scale1.87/OLE_short_2019_7_scale1.87: done, T = 163.1 s, 9.2 GB in 136 s (67 MB/s); max lateral 13.66 mm
+[23/32] sle_short_2019_scale1.25/SLE_short_2019_4_scale1.25: reading ...
+[23/32] sle_short_2019_scale1.25/SLE_short_2019_4_scale1.25: done, T = 174.0 s, 9.8 GB in 113 s (87 MB/s); max lateral 14.18 mm
+[24/32] ole_short_2019_scale1.87/OLE_short_2019_4_scale1.87: reading ...
+[24/32] ole_short_2019_scale1.87/OLE_short_2019_4_scale1.87: done, T = 174.0 s, 9.8 GB in 150 s (65 MB/s); max lateral 13.12 mm
+[25/32] sle_short_2019_scale1.25/SLE_short_2019_12_scale1.25: reading ...
+[25/32] sle_short_2019_scale1.25/SLE_short_2019_12_scale1.25: done, T = 179.3 s, 10.1 GB in 159 s (64 MB/s); max lateral 13.52 mm
+[26/32] sle_short_2019_scale1.25/SLE_short_2019_5_scale1.25: reading ...
+[26/32] sle_short_2019_scale1.25/SLE_short_2019_5_scale1.25: done, T = 226.4 s, 12.8 GB in 170 s (75 MB/s); max lateral 14.75 mm
+[27/32] sle_short_2019_scale1.25/SLE_short_2019_6_scale1.25: reading ...
+[27/32] sle_short_2019_scale1.25/SLE_short_2019_6_scale1.25: done, T = 266.0 s, 15.0 GB in 188 s (80 MB/s); max lateral 16.06 mm
+[28/32] ole_short_2019_scale1.87/OLE_short_2019_8_scale1.87: reading ...
+[28/32] ole_short_2019_scale1.87/OLE_short_2019_8_scale1.87: done, T = 266.0 s, 15.0 GB in 169 s (89 MB/s); max lateral 14.38 mm
+[29/32] sle_short_2019_scale1.25/SLE_short_2019_1_scale1.25: reading ...
+[29/32] sle_short_2019_scale1.25/SLE_short_2019_1_scale1.25: done, T = 300.0 s, 16.9 GB in 223 s (76 MB/s); max lateral 13.77 mm
+[30/32] sle_short_2019_scale1.25/SLE_short_2019_2_scale1.25: reading ...
+[30/32] sle_short_2019_scale1.25/SLE_short_2019_2_scale1.25: done, T = 300.0 s, 16.9 GB in 330 s (51 MB/s); max lateral 13.91 mm
+[31/32] sle_short_2019_scale1.25/SLE_short_2019_3_scale1.25: reading ...
+[31/32] sle_short_2019_scale1.25/SLE_short_2019_3_scale1.25: done, T = 300.0 s, 16.9 GB in 196 s (86 MB/s); max lateral 14.83 mm
+[32/32] ole_short_2019_scale1.87/OLE_short_2019_1_scale1.87: reading ...
+[32/32] ole_short_2019_scale1.87/OLE_short_2019_1_scale1.87: done, T = 300.3 s, 16.9 GB in 210 s (80 MB/s); max lateral 14.10 mm
+Extraction: 31 of 32 runs available, 58.2 min
+[Warning: 1 run(s) not extracted:
+/home/rromano/mnt/runs/t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_7_scale1.25] 
+[> In extract_m1disp_t04d_z60_2019cs_scaled (line 56)
+In run (line 91)] 
+Study file /home/rromano/Workspace/gmt-im-studies/m1-fragility/disp_fragility/data/m1disp_study_t04d_z60_2019cs_scaled.mat: 31 runs, 1174 nodes
+                                run_id                                 valid    t_nonfinite    scale    rp_yr     T_s      d_lat_mm    d_lat_seg    d_ax_comp_mm    d_ax_lift_mm
+    _______________________________________________________________    _____    ___________    _____    _____    ______    ________    _________    ____________    ____________
+
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_10_scale1.87"    true         NaN        1.87      454     99.996     14.646         1           10.899          6.5377   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_11_scale1.87"    true         NaN        1.87      454     86.996     13.614         2           9.9628          6.8572   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_12_scale1.87"    true         NaN        1.87      454     59.795     13.749         2           10.324           8.318   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_13_scale1.87"    true         NaN        1.87      454     26.825     13.791         1           9.6647          4.6547   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_14_scale1.87"    true         NaN        1.87      454     39.995     13.264         2           9.4468          5.4341   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_15_scale1.87"    true         NaN        1.87      454     29.987     14.586         6           10.134          5.7052   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_16_scale1.87"    true         NaN        1.87      454      47.98     13.984         2           9.8229          4.0504   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_1_scale1.87"     true         NaN        1.87      454     300.29     14.096         6           9.7297          5.8555   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_2_scale1.87"     true         NaN        1.87      454      48.84     14.681         2           10.457          7.2096   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_3_scale1.87"     true         NaN        1.87      454      59.99     14.289         6           10.074          6.5769   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_4_scale1.87"     true         NaN        1.87      454     173.98      13.12         1           9.4622          6.3347   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_5_scale1.87"     true         NaN        1.87      454     159.99     14.175         6           10.512          7.3885   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_6_scale1.87"     true         NaN        1.87      454     161.09     14.375         2           10.537          7.3514   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_7_scale1.87"     true         NaN        1.87      454     163.05     13.662         6           10.158          6.4833   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_8_scale1.87"     true         NaN        1.87      454     266.03     14.379         6           10.244          5.7789   
+    "t04d_z60/ole_short_2019_scale1.87/OLE_short_2019_9_scale1.87"     true         NaN        1.87      454     148.02     14.066         1           10.604           7.544   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_10_scale1.25"    true         NaN        1.25     5156      89.98     15.453         1           11.733          8.9515   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_11_scale1.25"    true         NaN        1.25     5156       89.7     16.106         6           11.275          8.2207   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_12_scale1.25"    true         NaN        1.25     5156     179.29     13.519         2           10.049          2.7455   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_13_scale1.25"    true         NaN        1.25     5156     149.98     14.165         2           10.073          5.9749   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_14_scale1.25"    true         NaN        1.25     5156     84.995     14.652         2            10.63          7.9661   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_15_scale1.25"    true         NaN        1.25     5156      10.28     20.553         2           14.304          6.2946   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_16_scale1.25"    true         NaN        1.25     5156     23.325     14.651         2           10.147          5.0716   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_1_scale1.25"     true         NaN        1.25     5156     299.98     13.767         6           9.6407          4.2098   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_2_scale1.25"     true         NaN        1.25     5156     299.98     13.906         2           10.286          4.0291   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_3_scale1.25"     true         NaN        1.25     5156     299.98     14.835         1            10.93          8.6568   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_4_scale1.25"     true         NaN        1.25     5156     173.98     14.182         2           10.276          7.4666   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_5_scale1.25"     true         NaN        1.25     5156     226.35     14.745         2             10.3          6.9777   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_6_scale1.25"     true         NaN        1.25     5156     266.03      16.06         2           12.272          7.9459   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_8_scale1.25"     true         NaN        1.25     5156     163.05     15.239         6           11.149            7.87   
+    "t04d_z60/sle_short_2019_scale1.25/SLE_short_2019_9_scale1.25"     true         NaN        1.25     5156      59.49     16.122         2           11.619          8.3008   
+
+exit 0

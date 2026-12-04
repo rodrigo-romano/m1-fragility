@@ -78,3 +78,15 @@ Error in build_m1disp_study (line 42)
 Error in extract_m1disp_t04d_z60_2019cs (line 57)
 S = build_m1disp_study(string(fullfile({a.folder}, {a.name})), study_file, opt);
 } 
+
+--- Addendum, 2 Dec 2026 (added by hand, not MATLAB output) ---
+The error above is from the original run, which stopped at OLE_short_2019_1:
+the local disk filled up (the S3 mount cache had no size limit), `save` left
+a 0-byte .mat, and build_m1disp_study then failed on it. The run itself was
+fine. Fix: remounted with --max-cache-size 20000, deleted the 0-byte file,
+re-extracted OLE_short_2019_1 alone and rebuilt the study file:
+  ole_short_2019/OLE_short_2019_1: T = 300.3 s; max lateral 13.55 mm,
+  compression 9.27 mm, lift 4.57 mm (ZA60, valid)
+  -> data/m1disp_study_t04d_z60_2019cs.mat: 32 runs, 31 valid
+     (SLE_short_2019_7 diverged and is excluded; see README).
+---
